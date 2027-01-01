@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Compact row layout** in **Settings → BB Sidebar → This device** lets you show project icons only or give the title its own line with project and actions below. Choose **Shared setting** to restore the usual layout on this device.
+
 ## [0.3.30] - 2026-12-27
 
 ### Changed

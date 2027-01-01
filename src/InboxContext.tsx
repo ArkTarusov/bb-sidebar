@@ -21,6 +21,9 @@ import type { WorkingSince } from "./working-since";
 import { ChildThreadDisplayContext, type ChildThreadDisplay } from "./ChildThreadDisplay";
 import { OpenPortsProvider, type PortScanScope } from "./OpenPorts";
 import type { ActiveView } from "./inbox-layout";
+import { compactLayoutCodec } from "./lib/inbox-preference-codecs";
+import { STORAGE_KEYS } from "./lib/storage-keys";
+import { usePersistedPreference } from "./lib/use-persisted-preference";
 import type { useRenamingShelfLocks } from "./useRenamingShelfLocks";
 import { DragReparentProvider, type DragReparentContextValue } from "./DragReparentContext";
 
@@ -76,6 +79,7 @@ export function useInboxContextValues({
   setSettledLimit,
   toggleProjectCollapse,
 }: InboxContextInputs) {
+  const [compactLayout] = usePersistedPreference(STORAGE_KEYS.compactLayout.key, compactLayoutCodec);
   const environment = useMemo(
     () => ({
       providerById,
@@ -83,6 +87,7 @@ export function useInboxContextValues({
       projectIconRevision,
       projects,
       sidebarSettings,
+      compactLayout,
       snoozePresets,
       lifecycle,
       settledThreadIds,
@@ -94,6 +99,7 @@ export function useInboxContextValues({
       projectIconRevision,
       projects,
       sidebarSettings,
+      compactLayout,
       snoozePresets,
       lifecycle,
       settledThreadIds,

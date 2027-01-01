@@ -245,7 +245,6 @@ export function ThreadInboxView({
                       }
                     >
                       <Shelf label={null}>
-                        {/* One line, like every shelf after Active. */}
                         {working.visibleThreads.map((thread) =>
                           renderActiveThread(thread, "inbox", {
                             reorderable: false,

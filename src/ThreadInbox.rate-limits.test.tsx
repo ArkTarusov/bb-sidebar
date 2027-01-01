@@ -14,6 +14,7 @@ import {
 } from "./test-inbox";
 import { deferred } from "./test-fixtures";
 import { RATE_LIMITS_CHANNEL } from "./realtime-channels";
+import { STORAGE_KEYS } from "./lib/storage-keys";
 
 await loadInboxApp();
 beforeEach(() => vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-10-26T19:49:00Z")));
@@ -105,6 +106,20 @@ function mount({
 }
 
 describe("sidebar rate-limit recovery", () => {
+  it("keeps Cancel below the title in two-line compact rows", async () => {
+    localStorage.setItem(STORAGE_KEYS.compactLayout.key, "two-lines");
+    const { cancelCall } = mount({ display: "compact-all", initial: scheduled });
+    const cancel = await screen.findByRole("button", { name: "Cancel scheduled Continue for Limited work" });
+    const title = screen.getByText("Limited work");
+    const project = screen.getByText("bb");
+    expect(title.parentElement?.contains(cancel)).toBe(false);
+    expect(project.parentElement?.contains(cancel)).toBe(true);
+    fireEvent.click(cancel);
+    const resume = await screen.findByRole("button", { name: "Continue at 5pm for Limited work" });
+    expect(project.parentElement?.contains(resume)).toBe(true);
+    expect(cancelCall).toHaveBeenCalledWith({ threadId: "limited", queuedMessageId: "continue_1" });
+  });
+
   async function mountLimitedThread(isPinned: boolean, now = Date.now()) {
     const limited = thread({
       id: "limited",

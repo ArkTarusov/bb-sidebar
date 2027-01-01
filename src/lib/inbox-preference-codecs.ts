@@ -1,10 +1,30 @@
 import { isActiveSortMode } from "../inbox-layout";
 import type { ActiveView } from "../inbox-layout";
 import type { ShelfExpansionState } from "../ThreadInboxView";
+import { BROWSER_EVENTS } from "./browser-events";
 import { MAX_CHILD_EXPANSION, pruneChildExpansion } from "./safe-storage";
 import { readStorageRaw } from "./storage-codec";
 import { STORAGE_KEYS } from "./storage-keys";
 import type { PreferenceCodec } from "./use-persisted-preference";
+
+export const compactLayoutCodec: PreferenceCodec<"shared" | "icons" | "two-lines"> = {
+  fallback: () => "shared",
+  decode(stored) {
+    if (stored === "icons" || stored === "two-lines") return stored;
+    if (stored) console.error("Invalid compact row layout", STORAGE_KEYS.compactLayout.key, stored);
+    return null;
+  },
+  encode: (layout) => (layout === "shared" ? "" : layout),
+  subscribe(listener) {
+    window.addEventListener("storage", listener);
+    window.addEventListener(BROWSER_EVENTS.compactLayoutChanged, listener);
+    return () => {
+      window.removeEventListener("storage", listener);
+      window.removeEventListener(BROWSER_EVENTS.compactLayoutChanged, listener);
+    };
+  },
+  notify: () => window.dispatchEvent(new Event(BROWSER_EVENTS.compactLayoutChanged)),
+};
 
 function scopeIds(value: unknown): string[] | null {
   return Array.isArray(value) && value.every((id) => typeof id === "string" && id.trim().length > 0)

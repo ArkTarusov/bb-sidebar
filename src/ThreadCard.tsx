@@ -46,11 +46,7 @@ export interface ThreadReorderControls {
   onKeyDown: KeyboardEventHandler<HTMLElement>;
 }
 
-/**
- * Three-line card, or one line in compact mode. Project groups omit the project
- * line. Status follows manual reorders. Controls sit above a full-bleed anchor
- * for valid markup and keyboard access.
- */
+// Controls sit above the full-bleed link to avoid nesting interactive elements.
 export function ThreadCard({
   thread,
   showProject = true,
@@ -81,9 +77,7 @@ export function ThreadCard({
   childrenExpanded: boolean;
   showRunningChildrenWhenCollapsed: boolean;
   reorder?: ThreadReorderControls;
-  /** Show threads with live work as a single line. */
   compactWhenWorking?: boolean;
-  /** Compact all threads: one line regardless of work, woke state included. */
   compactAlways?: boolean;
   onRenamingChange?: (editing: boolean) => void;
 }) {

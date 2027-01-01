@@ -244,6 +244,29 @@ it("offers archiving settled threads, off by default, with a validated day count
   );
 });
 
+it("keeps the stored compact layout and reports a failed device save", async () => {
+  const key = STORAGE_KEYS.compactLayout.key;
+  localStorage.setItem(key, "icons");
+  const { writes } = renderSettings();
+  const picker = await screen.findByRole<HTMLButtonElement>("combobox", { name: "Compact row layout" });
+  expect(picker.value).toBe("icons");
+  const original = Storage.prototype.setItem;
+  const storage = vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, name, value) {
+    if (name === key) throw new DOMException("Blocked", "SecurityError");
+    original.call(this, name, value);
+  });
+  try {
+    fireEvent.keyDown(picker, { key: "Enter" });
+    fireEvent.click(screen.getByRole("option", { name: "Two lines" }));
+    expect(await within(screen.getByRole("region", { name: "This device" })).findByText("Not saved")).toBeDefined();
+    expect(picker.value).toBe("icons");
+    expect(localStorage.getItem(key)).toBe("icons");
+    expect(writes).toEqual([]);
+  } finally {
+    storage.mockRestore();
+  }
+});
+
 it("overrides reduced motion for Settle only on this device until switched off", async () => {
   vi.stubGlobal("matchMedia", () => ({ matches: true }));
   const toggle = () => screen.findByRole("switch", { name: "Play Settle animations with Reduce Motion" });

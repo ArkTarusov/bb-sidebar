@@ -274,7 +274,7 @@ export function SidebarSettings() {
       <ProjectAppearanceSection draft={draft} update={update} status={statusFor("Projects")} />
       <DeviceSettings
         status={statusFor("This device")}
-        onSaved={() => setSaveFeedback({ section: "This device", status: "saved" })}
+        onSave={(saved) => setSaveFeedback({ section: "This device", status: saved ? "saved" : "error" })}
       />
     </div>
   );

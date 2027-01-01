@@ -13,11 +13,11 @@ const displays: Record<ThreadDisplay, { title: string; description: string }> = 
   full: { title: "Full cards", description: "Show each thread on three lines." },
   "compact-working": {
     title: "Compact working threads",
-    description: "Use one line while the thread or a child agent is working.",
+    description: "Use compact rows while the thread or a child agent is working.",
   },
   "compact-all": {
     title: "Compact all threads",
-    description: "Keep status, unread indicators and child counts on one line.",
+    description: "Use compact rows with status, unread indicators and child counts.",
   },
 };
 

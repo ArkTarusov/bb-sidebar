@@ -1,13 +1,13 @@
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import type { PluginSidebarThread } from "@get-bb/plugin-sdk/app";
 import { InlineThreadTitle } from "./InlineThreadTitle";
+import { useInboxEnvironment } from "./InboxContext";
 import { ProjectFavicon, ProjectStripe } from "./ProjectFavicon";
 import { ThreadDetailsTooltip } from "./ThreadDetailsTooltip";
 import { cn } from "./lib/utils";
 import { DRAG_LIFT_CLASS } from "./drag-preview";
 import type { useThreadWorkflow } from "./WorkflowBadge";
 
-/** Shared one-line layout; callers own navigation, menus, and trailing actions. */
 export function CompactRow({
   thread,
   tone,
@@ -55,16 +55,42 @@ export function CompactRow({
   trailing: ReactNode;
 }) {
   const muted = tone === "muted";
+  const { compactLayout } = useInboxEnvironment();
+  const twoLines = compactLayout === "two-lines";
+  const iconOnly = compactLayout === "icons" || (compactLayout === "shared" && projectIconOnly);
+  const project = showProject && projectName && !isRenaming ? projectName : null;
+  const projectLabel = project ? (
+    <span
+      style={projectColor}
+      className={
+        iconOnly
+          ? "sr-only"
+          : cn(
+              "truncate",
+              twoLines
+                ? "pointer-events-none relative min-w-0 flex-1"
+                : "bb-sidebar-compact-project-label max-w-[40%] shrink",
+              projectColor
+                ? "bb-sidebar-project-name"
+                : !muted || isActive
+                  ? "text-muted-foreground/70"
+                  : "text-muted-foreground/50 group-hover/slim:text-muted-foreground/70",
+            )
+      }
+    >
+      {project}
+    </span>
+  ) : null;
   return (
     <div
       data-parent-card=""
       data-active={isActive ? "true" : undefined}
       {...nestProps}
       className={cn(
-        muted
-          ? "group/slim relative flex h-8 items-center gap-2 rounded-md px-2.5 text-xs transition-colors duration-150 ease-out motion-reduce:transition-none"
-          : "group/card relative rounded-md px-2.5 transition-colors duration-150 ease-out motion-reduce:transition-none",
-        !muted && "flex h-8 items-center gap-2 text-xs",
+        "relative items-center rounded-md px-2.5 text-xs transition-colors duration-150 ease-out motion-reduce:transition-none",
+        muted ? "group/slim" : "group/card",
+        twoLines ? "grid h-14 grid-cols-1 grid-rows-2 py-1" : "flex h-8 gap-2",
+        compactLayout !== "shared" && "[@media(hover:none)]:[&_[data-limit-control]>[role=status]]:sr-only",
         isActive ? "bg-sidebar-accent" : "hover:bg-sidebar-accent/60",
         !isActive && isSplitOpen && "bg-sidebar-accent/30",
         (isDragging || isDraggingSource) && ["relative z-20", DRAG_LIFT_CLASS],
@@ -100,33 +126,23 @@ export function CompactRow({
         data-settle-fade=""
         className={cn(
           "pointer-events-none relative flex min-w-0 flex-1 items-center gap-1",
-          workflowCard?.workflow && "bb-sidebar-compact-workflow-title",
+          twoLines && "gap-1.5 text-sm",
+          !twoLines && workflowCard?.workflow && "bb-sidebar-compact-workflow-title",
           isRenaming && "pointer-events-auto",
           muted && (isActive ? "text-foreground" : "text-muted-foreground/70"),
           muted && "group-hover/slim:text-foreground",
         )}
       >
-        {showProject && projectName && !isRenaming ? (
+        {project ? (
           <>
-            <ProjectFavicon projectId={thread.projectId} src={projectIconUrl} name={projectName} className="size-3" />
-            <span
-              style={projectColor}
-              className={
-                projectIconOnly
-                  ? "sr-only"
-                  : cn(
-                      "bb-sidebar-compact-project-label max-w-[40%] shrink truncate",
-                      projectColor
-                        ? "bb-sidebar-project-name"
-                        : !muted || isActive
-                          ? "text-muted-foreground/70"
-                          : "text-muted-foreground/50 group-hover/slim:text-muted-foreground/70",
-                    )
-              }
-            >
-              {projectName}
-            </span>
-            {!projectIconOnly ? (
+            <ProjectFavicon
+              projectId={thread.projectId}
+              src={projectIconUrl}
+              name={project}
+              className={twoLines ? "size-4" : "size-3"}
+            />
+            {!twoLines && projectLabel}
+            {!twoLines && !iconOnly ? (
               <span
                 aria-hidden="true"
                 className={cn(
@@ -155,7 +171,14 @@ export function CompactRow({
           }
         />
       </span>
-      {trailing}
+      {twoLines ? (
+        <span data-settle-fade="" className="flex min-w-0 items-center justify-end gap-2">
+          {projectLabel}
+          {trailing}
+        </span>
+      ) : (
+        trailing
+      )}
     </div>
   );
 }
